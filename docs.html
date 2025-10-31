@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AstraNet — Docs (Radar Heatmap)</title>
+  <style>
+    /* ---------- Fonts & base ---------- */
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Space+Grotesk:wght@400;600&display=swap');
+
+    :root{
+      --bg-1:#040509;
+      --bg-2:#071324;
+      --accent-cyan:#00f2ff;
+      --accent-blue:#0072ff;
+      --muted:#9fb2c8;
+      --card-bg: rgba(255,255,255,0.04);
+      --glass: rgba(255,255,255,0.03);
+      --danger: #ff7b7b;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;}
+    body{
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(0,240,255,0.03), transparent),
+                  linear-gradient(180deg,var(--bg-1) 0%, var(--bg-2) 100%);
+      color:#d6eaf2;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      overflow-x:hidden;
+    }
+
+    /* ---------- Layout ---------- */
+    .layout{
+      display:grid;
+      grid-template-columns: 70px 1fr;
+      gap:0;
+      min-height:100vh;
+    }
+
+    /* ---------- Left vertical nav ---------- */
+    nav.side {
+      position:fixed;
+      top:50%;
+      left:12px;
+      transform:translateY(-50%);
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      z-index:60;
+      align-items:flex-start;
+      padding-left:6px;
+      border-left:2px solid rgba(0,255,255,0.06);
+    }
+
+    nav.side a{
+      display:block;
+      padding:8px 12px;
+      color:var(--muted);
+      text-decoration:none;
+      border-radius:10px 6px 6px 10px;
+      font-weight:600;
+      font-size:13px;
+      transition: all .18s ease;
+      backdrop-filter: blur(4px);
+    }
+    nav.side a.active, nav.side a:hover{
+      color:var(--accent-cyan);
+      box-shadow: 0 6px 24px rgba(0,240,255,0.06);
+      transform:translateX(6px);
+      background:rgba(0,240,255,0.03);
+      border-left:3px solid var(--accent-cyan);
+    }
+
+    /* ---------- Main area ---------- */
+    main{
+      padding:36px 48px;
+      margin-left:70px;
+      position:relative;
+      z-index:1;
+    }
+
+    header.hero{
+      display:flex;
+      gap:30px;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:24px;
+    }
+
+    .hero-left{
+      max-width:760px;
+    }
+    .hero-left h1{
+      margin:0;
+      font-family: 'Space Grotesk', Inter, sans-serif;
+      font-size:48px;
+      line-height:1.02;
+      letter-spacing:-0.5px;
+      color: transparent;
+      background: linear-gradient(90deg,var(--accent-cyan),var(--accent-blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow:0 6px 40px rgba(0,240,255,0.06);
+    }
+    .hero-left p{
+      margin:14px 0 0;
+      color:var(--muted);
+      font-size:16px;
+      max-width:720px;
+    }
+
+    .hero-actions{
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .btn{
+      display:inline-block;
+      padding:12px 20px;
+      border-radius:999px;
+      font-weight:700;
+      text-decoration:none;
+      color:#04121a;
+      background:linear-gradient(90deg,var(--accent-cyan),var(--accent-blue));
+      box-shadow:0 10px 30px rgba(0,115,255,0.12);
+      transition:transform .14s ease, box-shadow .14s ease;
+      font-size:14px;
+    }
+    .btn.ghost{
+      background:transparent;color:var(--accent-cyan);border:1px solid rgba(0,240,255,0.12);
+      box-shadow:none;
+    }
+    .btn:hover{transform:translateY(-4px)}
+
+    /* ---------- Radar Panel ---------- */
+    .panel{
+      display:grid;
+      grid-template-columns: 1fr 340px;
+      gap:24px;
+      align-items:start;
+      margin-top:28px;
+    }
+
+    .radar-wrap{
+      background: linear-gradient(180deg, rgba(0,0,0,0.25), rgba(255,255,255,0.02));
+      border-radius:18px;
+      padding:18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.02);
+      position:relative;
+      overflow:hidden;
+    }
+
+    /* Canvas container has fixed aspect ratio */
+    .radar-canvas{
+      position:relative;
+      aspect-ratio: 16/9;
+      width:100%;
+      border-radius:12px;
+      overflow:hidden;
+      background: linear-gradient(180deg, rgba(0,20,40,0.35), rgba(0,10,20,0.15));
+      box-shadow: inset 0 0 120px rgba(0,120,255,0.02);
+      display:flex;align-items:center;justify-content:center;
+    }
+
+    canvas#radar{
+      width:100%;
+      height:100%;
+      display:block;
+      border-radius:10px;
+    }
+
+    /* Right side card column */
+    .side-cards{
+      display:flex;
+      flex-direction:column;
+      gap:18px;
+    }
+    .card{
+      background:var(--card-bg);
+      border-radius:12px;
+      padding:18px;
+      border:1px solid rgba(255,255,255,0.04);
+      box-shadow:0 8px 30px rgba(0,0,0,0.6);
+      color:#d7eef8;
+    }
+    .card h4{margin:0 0 8px;font-size:15px;color:var(--accent-cyan)}
+    .card p{margin:0;color:var(--muted);font-size:13px}
+
+    /* legend line */
+    .legend{
+      display:flex;gap:14px;align-items:center;margin-top:12px;flex-wrap:wrap;
+    }
+    .legend .item{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+    .swatch{width:12px;height:12px;border-radius:3px}
+
+    /* tracks table */
+    table{width:100%;border-collapse:collapse;font-size:13px;color:var(--muted)}
+    table th{color:var(--accent-cyan);text-align:left;padding:10px 6px;font-weight:600}
+    table td{padding:8px 6px;border-top:1px dashed rgba(255,255,255,0.03)}
+
+    /* controls */
+    .controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .controls label{font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center}
+    .chip{background:rgba(255,255,255,0.03);padding:6px 10px;border-radius:999px;font-weight:600;color:var(--muted);font-size:13px}
+
+    /* tooltip */
+    .tooltip{
+      position:fixed;
+      pointer-events:none;
+      z-index:120;
+      transform:translate(-50%,-120%);
+      background:linear-gradient(180deg,rgba(4,8,12,0.95),rgba(6,12,20,0.95));
+      padding:8px 10px;border-radius:8px;border:1px solid rgba(0,240,255,0.08);color:#dff8ff;font-size:13px;
+      box-shadow:0 8px 30px rgba(0,0,0,0.6);
+      white-space:nowrap;
+      display:none;
+    }
+
+    /* ---------- Docs below ---------- */
+    .docs{
+      margin-top:34px;
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:20px;
+    }
+    .docs .doc-card{
+      background:var(--glass);
+      padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);
+    }
+    .doc-card h5{margin:0 0 10px;color:var(--accent-cyan)}
+    .doc-card p{margin:0;color:var(--muted);font-size:14px}
+
+    footer{margin-top:60px;color:var(--muted);font-size:13px;text-align:center;padding-bottom:80px}
+
+    /* Responsive */
+    @media (max-width:1100px){
+      .layout{grid-template-columns: 1fr}
+      nav.side{display:none}
+      main{margin-left:0;padding:20px}
+      .panel{grid-template-columns:1fr}
+      .docs{grid-template-columns:repeat(2,1fr)}
+    }
+    @media (max-width:700px){
+      .hero-left h1{font-size:28px}
+      .docs{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <nav class="side" aria-label="Primary">
+      <a href="#intro" class="active">Overview</a>
+      <a href="#heatmap">Radar Heatmap</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#api">API</a>
+      <a href="#ai">AI Models</a>
+      <a href="#support">Support</a>
+    </nav>
+
+    <main>
+      <!-- Hero -->
+      <header class="hero" id="intro">
+        <div class="hero-left">
+          <h1>AstraNet — Mission Control Docs</h1>
+          <p>Live technical documentation and visual intelligence hub. The radar below simulates AstraNet’s drone and node coverage with heat intensity, trails and alert rings — purpose-built for mission operators and developers.</p>
+          <div style="margin-top:18px" class="hero-actions">
+            <a class="btn" href="#heatmap">Open Radar</a>
+            <a class="btn ghost" href="#api">Developer API</a>
+          </div>
+        </div>
+        <div class="hero-actions" style="margin-left:auto;align-self:start">
+          <div class="chip">Status: <strong style="color:var(--accent-cyan); margin-left:8px">Operational</strong></div>
+        </div>
+      </header>
+
+      <!-- Panel with radar + side cards -->
+      <section class="panel" id="heatmap">
+        <div class="radar-wrap">
+          <div class="radar-canvas">
+            <canvas id="radar"></canvas>
+            <!-- tooltip element -->
+            <div id="tooltip" class="tooltip"></div>
+          </div>
+          <!-- small legend overlay -->
+          <div style="position:absolute; bottom:14px; left:18px; z-index:10;">
+            <div class="legend">
+              <div class="item"><span class="swatch" style="background:linear-gradient(90deg,#00ffea,#0072ff)"></span>Heat intensity</div>
+              <div class="item"><span class="swatch" style="background:#5af7a6"></span>Active drone</div>
+              <div class="item"><span class="swatch" style="background:#ffb86b"></span>Alert</div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="side-cards">
+          <div class="card">
+            <h4>Live Summary</h4>
+            <p>Nodes reporting: <strong id="stat-nodes">—</strong></p>
+            <p>Active drones: <strong id="stat-drones">—</strong></p>
+            <p>Alerts (last hour): <strong id="stat-alerts">—</strong></p>
+            <div class="controls">
+              <label>Speed <input id="speed" type="range" min="0.2" max="3" step="0.1" value="1" /></label>
+              <label><input id="toggle-trails" type="checkbox" checked /> Trails</label>
+              <label><input id="toggle-heat" type="checkbox" checked /> Heat</label>
+            </div>
+          </div>
+
+          <div class="card">
+            <h4>Recent Tracks</h4>
+            <table>
+              <thead><tr><th>ID</th><th>Type</th><th>Conf.</th></tr></thead>
+              <tbody id="track-table">
+                <!-- rows injected by JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h4>Operator Notes</h4>
+            <p>Click any glowing cluster to inspect drone metadata. Use speed control to slow down or accelerate simulation. This is a demo of AstraNet’s radar visualization for mission planning and incident triage.</p>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Docs cards -->
+      <section class="docs" id="architecture">
+        <div class="doc-card">
+          <h5>FastAPI Backend</h5>
+          <p>Telemetry ingestion, low-latency endpoints and auth services. Supports streaming and batch query modes.</p>
+        </div>
+        <div class="doc-card">
+          <h5>Milvus / Embeddings</h5>
+          <p>Vector search for scene similarity, embedding retrievals for RAG pipelines, and geospatial indexing.</p>
+        </div>
+        <div class="doc-card">
+          <h5>Pathway RAG Engine</h5>
+          <p>Real-time event fusion with reasoning layer combining LLM outputs and sensor inference.</p>
+        </div>
+      </section>
+
+      <!-- API & Models -->
+      <section class="docs" id="api" style="margin-top:40px">
+        <div class="doc-card">
+          <h5>GET /api/v1/heatmap</h5>
+          <p>Return aggregated heatmap tiles and density scores per region. Supports time window params.</p>
+        </div>
+        <div class="doc-card">
+          <h5>GET /api/v1/nodes</h5>
+          <p>List of active nodes, telemetry health scores and last-seen timestamps.</p>
+        </div>
+        <div class="doc-card">
+          <h5>POST /api/v1/query</h5>
+          <p>Custom query API for deep mission logs, supports GraphQL-style filters.</p>
+        </div>
+      </section>
+
+      <section class="docs" id="ai" style="margin-top:40px">
+        <div class="doc-card">
+          <h5>YOLOv8 Detection</h5>
+          <p>Object detection with confidence tracking; droplet retraining pipeline available for novel environments.</p>
+        </div>
+        <div class="doc-card">
+          <h5>UNet Change Detection</h5>
+          <p>Semantic segmentation for terrain & cloud filter to improve detection precision in poor conditions.</p>
+        </div>
+        <div class="doc-card">
+          <h5>Transformer-RAG</h5>
+          <p>Contextualized reasoning combining multi-sensor data and knowledge graph lookups for situational awareness.</p>
+        </div>
+      </section>
+
+      <section id="support" class="docs" style="margin-top:40px">
+        <div class="doc-card">
+          <h5>Support</h5>
+          <p>For API keys and integration assistance, contact operations@astranet.example (demo only).</p>
+        </div>
+        <div class="doc-card">
+          <h5>FAQ</h5>
+          <p>Docs include simulation parameters and data formats; sample payloads are available in the API reference.</p>
+        </div>
+        <div class="doc-card">
+          <h5>Legal</h5>
+          <p>Usage and data sharing policies apply. Ensure compliance with local regulations before deploying sensors.</p>
+        </div>
+      </section>
+
+      <footer>
+        © 2025 AstraNet — Simulated Radar demo · For design/prototyping only
+      </footer>
+    </main>
+  </div>
+
+  <!-- ---------- JS: Radar & Drones Simulation ---------- -->
+  <script>
+    /* ----------------------
+       Configuration & seed
+       ---------------------- */
+    const CONFIG = {
+      droneCount: 9,
+      nodeCount: 18,
+      canvasPadding: 24,
+      radar: {
+        sweepSpeed: 0.8,      // rotation speed multiplier (modifiable via slider)
+        rings: 4,
+        ringColor: 'rgba(0,255,255,0.06)',
+      },
+      heat: {
+        enabled:true,
+      },
+      trail: {
+        enabled:true,
+        maxLen: 28
+      }
+    };
+
+    /* ----------------------
+       Helper functions
+       ---------------------- */
+    function rand(min, max){ return Math.random() * (max - min) + min; }
+    function clamp(v,min,max){return Math.max(min, Math.min(max, v));}
+
+    /* ----------------------
+       Canvas Setup
+       ---------------------- */
+    const canvas = document.getElementById('radar');
+    const ctx = canvas.getContext('2d', { alpha: true });
+    let W, H, cx, cy, R;
+
+    function resize(){
+      const parent = canvas.parentElement;
+      const rect = parent.getBoundingClientRect();
+      canvas.width = rect.width * devicePixelRatio;
+      canvas.height = rect.height * devicePixelRatio;
+      canvas.style.width = rect.width + 'px';
+      canvas.style.height = rect.height + 'px';
+      ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+      W = rect.width; H = rect.height;
+      cx = W/2; cy = H/2;
+      R = Math.min(W,H)/2 - CONFIG.canvasPadding;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    /* ----------------------
+       Simulation Entities
+       ---------------------- */
+    class Drone {
+      constructor(id){
+        this.id = id;
+        // polar coordinates for easier circular movement on radar area
+        this.r = rand(R*0.15, R*0.95);
+        this.angle = rand(0, Math.PI*2);
+        this.speed = rand(0.002, 0.01);
+        this.size = rand(4,9);
+        this.confidence = Math.round(rand(60,98));
+        this.alert = Math.random() < 0.12; // 12% chance to be alert
+        this.trail = [];
+        this.color = this.alert ? '#ffcb6b' : '#5af7a6';
+        this.type = (Math.random() < 0.15) ? 'Satellite' : 'Drone';
+      }
+      step(dt, speedFactor){
+        // random slight turn
+        this.angle += (this.speed * (rand(-0.8,0.8)) ) * dt * speedFactor;
+        // occasionally change radius slightly
+        this.r = clamp(this.r + Math.sin(Date.now()/5000 + this.id)*0.2 * dt * speedFactor, R*0.12, R*0.98);
+
+        // xy
+        const x = cx + Math.cos(this.angle) * this.r;
+        const y = cy + Math.sin(this.angle) * this.r;
+
+        // push into trail
+        this.trail.push({x,y,t:Date.now()});
+        if(this.trail.length > CONFIG.trail.maxLen) this.trail.shift();
+        return {x,y};
+      }
+    }
+
+    // create drones
+    let drones = [];
+    for(let i=0;i<CONFIG.droneCount;i++) drones.push(new Drone('D'+(100+i)));
+
+    // nodes (ambient static nodes)
+    const nodes = Array.from({length:CONFIG.nodeCount},(_,i)=>{
+      const r = rand(R*0.2,R*0.9);
+      const angle = rand(0,Math.PI*2);
+      const x = cx + Math.cos(angle)*r;
+      const y = cy + Math.sin(angle)*r;
+      return {id:'N'+(i+1), x,y,score:Math.round(rand(50,100))};
+    });
+
+    /* ----------------------
+       Draw helpers
+       ---------------------- */
+    function drawGrid(){
+      // subtle concentric rings and crosshair
+      ctx.save();
+      ctx.translate(cx,cy);
+      ctx.globalAlpha = 0.8;
+      // rings
+      const ringCount = CONFIG.radar.rings;
+      for(let i=ringCount;i>=1;i--){
+        const rr = (R / ringCount) * i;
+        ctx.beginPath();
+        ctx.strokeStyle = CONFIG.radar.ringColor;
+        ctx.lineWidth = 1;
+        ctx.arc(0,0,rr,0,Math.PI*2);
+        ctx.stroke();
+      }
+      // radial lines
+      ctx.lineWidth = 0.6;
+      ctx.strokeStyle = 'rgba(0,255,255,0.03)';
+      for(let a=0;a<360;a+=30){
+        ctx.beginPath();
+        ctx.moveTo(0,0);
+        ctx.lineTo(Math.cos(a*Math.PI/180)*R, Math.sin(a*Math.PI/180)*R);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    let sweepAngle = 0;
+    function drawSweep(delta, speedFactor){
+      // rotating sweep line with gradient tail
+      const sweepWidth = Math.PI/18; // radians
+      sweepAngle += delta * 0.001 * CONFIG.radar.sweepSpeed * speedFactor;
+
+      // create gradient
+      ctx.save();
+      const g = ctx.createRadialGradient(cx,cy,0,cx,cy,R);
+      g.addColorStop(0, 'rgba(0,255,255,0.02)');
+      g.addColorStop(0.95,'rgba(0,120,255,0.01)');
+
+      // fade entire sweep area lightly
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = 'rgba(0,255,255,0.02)';
+      ctx.beginPath();
+      ctx.moveTo(cx,cy);
+      for(let a = sweepAngle - sweepWidth; a<= sweepAngle; a+=0.01){
+        ctx.lineTo(cx + Math.cos(a)*R, cy + Math.sin(a)*R);
+      }
+      ctx.closePath();
+      ctx.fill();
+
+      // stronger bright edge
+      ctx.beginPath();
+      ctx.moveTo(cx,cy);
+      ctx.arc(cx,cy, R, sweepAngle - 0.01, sweepAngle + 0.01);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(0,240,255,0.7)';
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawNodes(){
+      // static nodes as small dim points
+      nodes.forEach(n=>{
+        ctx.beginPath();
+        ctx.fillStyle = 'rgba(130,220,255,0.06)';
+        ctx.arc(n.x, n.y, 4, 0, Math.PI*2);
+        ctx.fill();
+        // occasional subtle glow
+        ctx.beginPath();
+        const g = ctx.createRadialGradient(n.x,n.y,0, n.x,n.y, 30);
+        g.addColorStop(0,'rgba(0,200,255,0.06)');
+        g.addColorStop(1,'transparent');
+        ctx.fillStyle = g;
+        ctx.arc(n.x,n.y, 30,0,Math.PI*2);
+        ctx.fill();
+      });
+    }
+
+    function drawHeatBlobs(){
+      if(!CONFIG.heat.enabled) return;
+      // compute heat map contributions from drone positions
+      // Draw radial gradients to simulate heat intensity
+      drones.forEach(d=>{
+        const last = d.trail[d.trail.length-1];
+        if(!last) return;
+        const intensity = d.alert ? 0.95 : (d.confidence/100) * 0.6;
+        const rad = 80 * (intensity + 0.5);
+        const g = ctx.createRadialGradient(last.x,last.y, 0, last.x,last.y, rad);
+        g.addColorStop(0, d.alert ? 'rgba(255,150,80,'+(0.28*intensity)+')' : 'rgba(0,240,200,'+(0.18*intensity)+')');
+        g.addColorStop(0.4, 'rgba(0,160,220,'+(0.06*intensity)+')');
+        g.addColorStop(1, 'rgba(0,20,40,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(last.x-rad, last.y-rad, rad*2, rad*2);
+      });
+    }
+
+    function drawTrails(){
+      if(!CONFIG.trail.enabled) return;
+      drones.forEach(d=>{
+        const trail = d.trail;
+        if(trail.length < 2) return;
+        ctx.beginPath();
+        for(let i=0;i<trail.length-1;i++){
+          const p = trail[i], q = trail[i+1];
+          const alpha = (i/trail.length);
+          ctx.strokeStyle = d.alert ? `rgba(255,155,80,${0.6*alpha})` : `rgba(90,247,166,${0.45*alpha})`;
+          ctx.lineWidth = 2.6*(i/trail.length);
+          ctx.beginPath();
+          ctx.moveTo(p.x,p.y);
+          ctx.lineTo(q.x,q.y);
+          ctx.stroke();
+        }
+      });
+    }
+
+    function drawDrones(){
+      drones.forEach(d=>{
+        const last = d.trail[d.trail.length-1];
+        if(!last) return;
+        // outer glow
+        const glow = ctx.createRadialGradient(last.x,last.y,0,last.x,last.y, 18);
+        glow.addColorStop(0, d.alert ? 'rgba(255,160,90,0.85)' : 'rgba(90,247,166,0.85)');
+        glow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(last.x,last.y,18,0,Math.PI*2);
+        ctx.fill();
+
+        // center dot
+        ctx.beginPath();
+        ctx.fillStyle = d.alert ? '#ffb86b' : '#5af7a6';
+        ctx.arc(last.x,last.y, Math.max(3, d.size), 0, Math.PI*2);
+        ctx.fill();
+
+        // label/conf
+        ctx.font = "11px Inter, Roboto, sans-serif";
+        ctx.fillStyle = "rgba(255,255,255,0.92)";
+        ctx.fillText(d.id + ' • ' + (d.confidence)+'%', last.x+12, last.y-10);
+      });
+    }
+
+    /* ---------- Interactivity ---------- */
+    const tooltip = document.getElementById('tooltip');
+    const trackTable = document.getElementById('track-table');
+    function updateTrackTable(){
+      trackTable.innerHTML = '';
+      drones.slice(0,6).forEach(d=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td style="color:#dff">${d.id}</td><td>${d.type}</td><td>${d.confidence}%</td>`;
+        trackTable.appendChild(tr);
+      });
+    }
+
+    /* ---------- Main animation loop ---------- */
+    let lastTs = performance.now();
+    function frame(ts){
+      const dt = ts - lastTs;
+      lastTs = ts;
+
+      // clear
+      ctx.clearRect(0,0,W,H);
+
+      // subtle background vignette
+      ctx.fillStyle = 'rgba(2,6,10,0.15)';
+      ctx.fillRect(0,0,W,H);
+
+      drawGrid();
+      drawNodes();
+
+      // update drones positions
+      const speedFactor = parseFloat(document.getElementById('speed').value) || 1;
+      drones.forEach(d=>{
+        d.step(dt, speedFactor);
+      });
+
+      // draw heat & trails beneath sweep, then draw sweep on top for effect
+      if(document.getElementById('toggle-heat').checked){
+        CONFIG.heat.enabled = true;
+        drawHeatBlobs();
+      } else CONFIG.heat.enabled = false;
+
+      if(document.getElementById('toggle-trails').checked){
+        CONFIG.trail.enabled = true;
+        drawTrails();
+      } else CONFIG.trail.enabled = false;
+
+      drawDrones();
+      drawSweep(dt, speedFactor);
+
+      // update stats
+      document.getElementById('stat-drones').innerText = drones.length;
+      document.getElementById('stat-nodes').innerText = nodes.length;
+      document.getElementById('stat-alerts').innerText = drones.filter(d=>d.alert).length;
+
+      requestAnimationFrame(frame);
+    }
+
+    // start loop
+    requestAnimationFrame(frame);
+    updateTrackTable();
+
+    /* ---------- Mouse hover / click interactivity ---------- */
+    function getMousePos(evt){
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (evt.clientX - rect.left),
+        y: (evt.clientY - rect.top)
+      };
+    }
+
+    canvas.addEventListener('mousemove', (e)=>{
+      const p = getMousePos(e);
+      // find nearest drone within 18px
+      let found = null;
+      let minD = 999;
+      drones.forEach(d=>{
+        const last = d.trail[d.trail.length-1];
+        if(!last) return;
+        const dx = last.x - p.x;
+        const dy = last.y - p.y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if(dist < 40 && dist < minD){ minD = dist; found = d; }
+      });
+
+      if(found){
+        tooltip.style.left = (e.clientX)+'px';
+        tooltip.style.top = (e.clientY)+'px';
+        tooltip.innerHTML = `<strong>${found.id}</strong> &nbsp;${found.type}<br>Confidence: ${found.confidence}%<br>Status: ${found.alert?'<span style="color:#ffdd99">Alert</span>':'OK'}`;
+        tooltip.style.display = 'block';
+      } else tooltip.style.display = 'none';
+    });
+
+    canvas.addEventListener('mouseleave', ()=>{ tooltip.style.display='none' });
+
+    canvas.addEventListener('click', (e)=>{
+      const p = getMousePos(e);
+      let found=null;
+      drones.forEach(d=>{
+        const last = d.trail[d.trail.length-1];
+        if(!last) return;
+        const dx = last.x - p.x; const dy = last.y - p.y;
+        if(Math.sqrt(dx*dx + dy*dy) < 30) found = d;
+      });
+      if(found){
+        // trigger pulse ring
+        pulseAt(found.trail[found.trail.length-1], found.alert);
+        // focus detail in side-panel (simulate)
+        alert(`Inspecting ${found.id}\nType: ${found.type}\nConfidence: ${found.confidence}%\nAlert: ${found.alert ? 'Yes' : 'No'}`);
+      }
+    });
+
+    /* ---------- Pulse rings effect ---------- */
+    const pulses = [];
+    function pulseAt(pt, isAlert=false){
+      pulses.push({x:pt.x,y:pt.y,r:6,alpha:1, alert:isAlert, created:Date.now()});
+    }
+    // draw pulses on top
+    function drawPulses(){
+      for(let i=pulses.length-1;i>=0;i--){
+        const p = pulses[i];
+        p.r += 1.6;
+        p.alpha -= 0.018;
+        ctx.beginPath();
+        ctx.strokeStyle = p.alert ? `rgba(255,150,80,${p.alpha})` : `rgba(0,240,220,${p.alpha})`;
+        ctx.lineWidth = 2;
+        ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.stroke();
+        if(p.alpha <= 0.02) pulses.splice(i,1);
+      }
+    }
+
+    // extend main loop to draw pulses after frames
+    (function attachPulses(){
+      const orig = frame;
+      frame = function(ts){
+        const dt = ts - lastTs;
+        lastTs = ts;
+        ctx.clearRect(0,0,W,H);
+        ctx.fillStyle = 'rgba(2,6,10,0.15)';
+        ctx.fillRect(0,0,W,H);
+        drawGrid();
+        drawNodes();
+        const speedFactor = parseFloat(document.getElementById('speed').value) || 1;
+        drones.forEach(d=>d.step(dt, speedFactor));
+        if(document.getElementById('toggle-heat').checked) drawHeatBlobs();
+        if(document.getElementById('toggle-trails').checked) drawTrails();
+        drawDrones();
+        drawSweep(dt, speedFactor);
+        drawPulses();
+        document.getElementById('stat-drones').innerText = drones.length;
+        document.getElementById('stat-nodes').innerText = nodes.length;
+        document.getElementById('stat-alerts').innerText = drones.filter(d=>d.alert).length;
+        requestAnimationFrame(frame);
+      };
+    })();
+
+    /* ---------- UI controls ---------- */
+    document.getElementById('speed').addEventListener('input', (e)=>{
+      // speed slider adjusted; nothing else required as main loop reads it
+    });
+    document.getElementById('toggle-trails').addEventListener('change', (e)=>{
+      CONFIG.trail.enabled = e.target.checked;
+    });
+    document.getElementById('toggle-heat').addEventListener('change', (e)=>{
+      CONFIG.heat.enabled = e.target.checked;
+    });
+
+    /* ---------- initial resize & pulses demo ---------- */
+    setTimeout(()=>{ resize(); requestAnimationFrame(frame); }, 100);
+    // seed some pulses to show activity
+    setTimeout(()=>{ drones.slice(0,3).forEach(d=>pulseAt({x:cx + Math.cos(d.angle)*d.r, y:cy + Math.sin(d.angle)*d.r}, d.alert)); }, 500);
+  </script>
+</body>
+</html>

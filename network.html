@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AstraSat — Network</title>
+  <meta name="description" content="AstraSat network — AI-powered decentralized space communication grid that synchronizes satellites, drones, and ground nodes." />
+
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap");
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      color: #f1f1f1;
+      min-height: 100vh;
+      /* allow scrolling for long content */
+      overflow: auto;
+      position: relative;
+      background: #0a0b10;
+    }
+
+    /* Background Video */
+    video.bg-video {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -2;
+      filter: brightness(55%) contrast(110%) saturate(90%);
+    }
+
+    /* Subtle Overlay */
+    body::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 15, 25, 0.65);
+      backdrop-filter: blur(6px);
+      z-index: -1;
+    }
+
+    /* Stars */
+    .stars {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: #ffffff;
+      border-radius: 50%;
+      animation: twinkle 3s infinite ease-in-out;
+      z-index: 1;
+      opacity: 0.6;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.3; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.4); }
+    }
+
+    /* Heading */
+    .heading {
+      position: relative;
+      text-align: center;
+      padding-top: 120px;
+      z-index: 2;
+    }
+
+    .heading h1 {
+      font-size: 3rem;
+      letter-spacing: 1.5px;
+      color: #e0e0e0;
+      font-weight: 600;
+      text-shadow: 0 2px 15px rgba(0, 0, 0, 0.6);
+      margin-bottom: 20px;
+    }
+
+    .heading p {
+      max-width: 700px;
+      margin: 0 auto;
+      font-size: 1.05rem;
+      color: #c2c6ca;
+      line-height: 1.8;
+    }
+
+    /* Install Section */
+    .install-section {
+      position: relative;
+      margin-top: 70px;
+      text-align: center;
+      z-index: 2;
+    }
+
+    .install-card {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 45px 70px;
+      border-radius: 20px;
+      box-shadow: 0 0 35px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: all 0.4s ease;
+      max-width: 500px;
+    }
+
+    .install-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 0 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .install-card h2 {
+      color: #f5f5f5;
+      margin-bottom: 15px;
+      font-size: 1.8rem;
+      font-weight: 500;
+    }
+
+    .install-card p {
+      color: #b7b7b7;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    .install-btn {
+      display: inline-block;
+      padding: 14px 36px;
+      margin-top: 25px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #fff;
+      border: none;
+      border-radius: 40px;
+      text-decoration: none;
+      background: linear-gradient(90deg, #23252b, #3e424d);
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+      transition: 0.3s ease;
+    }
+
+    .install-btn:hover {
+      background: linear-gradient(90deg, #35383f, #515560);
+      transform: scale(1.05);
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.7);
+    }
+
+    /* Visible focus state for keyboard users */
+    .install-btn:focus {
+      outline: 3px solid rgba(30,176,255,0.25);
+      outline-offset: 4px;
+      transform: none;
+    }
+
+    /* Subtle moving lines */
+    .line {
+      position: absolute;
+      width: 1px;
+      height: 120px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.2), transparent);
+      animation: moveLine 5s infinite linear;
+      opacity: 0.3;
+      z-index: 1;
+    }
+
+    @keyframes moveLine {
+      0% { transform: translateY(100vh) scaleY(0); }
+      50% { transform: translateY(50vh) scaleY(1); }
+      100% { transform: translateY(-50vh) scaleY(0); }
+    }
+
+    /* Footer */
+    footer {
+      position: absolute;
+      bottom: 20px;
+      width: 100%;
+      text-align: center;
+      color: #868686;
+      font-size: 0.9rem;
+      z-index: 2;
+      letter-spacing: 0.5px;
+    }
+
+  </style>
+</head>
+
+<body>
+  <!-- Background Video -->
+  <video autoplay muted loop playsinline class="bg-video" poster="screen.png" aria-hidden="true">
+    <source src="bgd.mp4" type="video/mp4" />
+    Your browser does not support the video tag.
+  </video>
+
+  <!-- Stars Animation -->
+  <div class="stars" style="top:10%;left:20%;animation-delay:1s;"></div>
+  <div class="stars" style="top:30%;left:70%;animation-delay:2s;"></div>
+  <div class="stars" style="top:60%;left:40%;animation-delay:3s;"></div>
+  <div class="stars" style="top:80%;left:85%;animation-delay:1.5s;"></div>
+  <div class="stars" style="top:50%;left:10%;animation-delay:2.5s;"></div>
+
+  <!-- Moving Lines -->
+  <div class="line" style="left:15%;animation-delay:0s;"></div>
+  <div class="line" style="left:35%;animation-delay:1s;"></div>
+  <div class="line" style="left:55%;animation-delay:2s;"></div>
+  <div class="line" style="left:75%;animation-delay:3s;"></div>
+
+  <!-- Page Content -->
+  <div class="heading">
+    <h1>AstraSat Network</h1>
+    <p>
+      Building a resilient, AI-driven mesh for space connectivity — synchronize satellites, airborne relays, and ground stations to move data where it matters.
+    </p>
+  </div>
+
+  <div class="install-section">
+    <div class="install-card">
+      <h2>Get the AstraSat App</h2>
+      <p>
+        Join the network, monitor live telemetry, and manage your node securely from anywhere in the world.
+      </p>
+      <a href="app.html#AstraSat" class="install-btn">Install AstraSat</a>
+    </div>
+  </div>
+
+  <footer>
+    © 2025 AstraNet | Secure Intelligence Network
+  </footer>
+</body>
+</html>

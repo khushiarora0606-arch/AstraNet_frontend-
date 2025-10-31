@@ -1,0 +1,300 @@
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap");
+
+/* Color and Font Variables */
+:root {
+    /* New color palette (adjusted for better contrast and a cooler accent) */
+    --color-dark-background: #000000; /* Pure black background */
+    --color-text-light: #f3f6f9;      /* Bright near-white text */
+    --color-text-fade: #9aa3b2;       /* Muted grey for secondary text */
+    --color-accent: #1EB0FF;          /* Primary accent (cyan-blue) */
+    --color-success: #12d49b;         /* Success/online */
+    --color-error: #ff6b6b;           /* Error/critical */
+    --color-warn: #ffd166;            /* Warning */
+    --color-border-subtle: rgba(255,255,255,0.06); /* Subtle divider */
+    --font-primary: 'Poppins', sans-serif;
+}
+
+/* Basic Setup */
+body {
+    margin: 0;
+    font-family: var(--font-primary);
+    background-color: var(--color-dark-background);
+    color: var(--color-text-light);
+    line-height: 1.5;
+}
+
+/* Main Layout: Using CSS Grid to position the sidebar and main content */
+.fin-partnership-section {
+    display: block; /* single column layout now that sidebar is removed */
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 8rem 9%; /* match main site horizontal padding */
+    box-sizing: border-box;
+}
+
+/* 1. Left Section Navigation Sidebar */
+/* sidebar removed — related styles omitted */
+
+/* 2. Main Content Area */
+.main-content-area {
+    /* keep content compact within the page container */
+    padding: 0;
+    max-width: 100%;
+}
+
+.partner-tag {
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    margin-bottom: 10px;
+}
+
+/* Partner heading centered; body text and table headings remain left-aligned */
+.partner-tag,
+.main-title {
+    text-align: center;
+}
+
+.description,
+.log-table-section h3,
+.partners-list p {
+    text-align: left;
+}
+
+.main-title {
+    font-size: 4.2rem;
+    font-weight: 700;
+    line-height: 1.05;
+    margin-top: 0;
+    margin-bottom: 2.4rem;
+    max-width: 70rem; 
+}
+
+/* Description and Button Layout */
+.text-and-button {
+    display: flex;
+    gap: 3.5rem;
+    align-items: flex-start;
+    margin-bottom: 4rem;
+}
+
+.description {
+    font-size: 16px;
+    color: var(--color-text-fade);
+    max-width: 500px;
+    margin: 0;
+}
+
+.learn-more-button {
+    text-decoration: none;
+    background-color: transparent;
+    border: 1px solid var(--color-border-subtle);
+    color: var(--color-text-light);
+    padding: 12px 25px;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 4px;
+    transition: background-color 0.3s, color 0.3s;
+    white-space: nowrap;
+}
+
+.learn-more-button:hover {
+    background-color: var(--color-text-light);
+    color: var(--color-dark-background);
+}
+
+/* 3. Statistics Grid: Using Flexbox for the three columns */
+.stats-container {
+    display: flex;
+    gap: 3rem;
+    padding-top: 2rem;
+    justify-content: flex-start;
+    align-items: flex-start;
+}
+
+.stat-item {
+    flex: 1; 
+    max-width: 320px;
+    text-align: left;
+}
+
+.stat-number {
+    font-size: 48px;
+    font-weight: 700;
+    margin-bottom: 5px;
+    color: var(--color-accent);
+}
+
+.stat-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.stat-description {
+    font-size: 14px;
+    color: var(--color-text-fade);
+    line-height: 1.5;
+    margin-bottom: 20px;
+}
+
+/* Visual for '20 Days to launch Fin' (Progress Bar) */
+.stat-visual-1 {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.progress-bar-container {
+    flex-grow: 1;
+    height: 12px;
+    position: relative;
+    overflow: hidden; /* To ensure markers are within bounds */
+}
+
+.progress-bar-fill {
+    height: 100%;
+    width: 20%; /* Visual representation of the fill set to 20% per request */
+    /* make the progress fill red as requested */
+    background-color: var(--color-error);
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 1;
+}
+
+.progress-markers {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    top: 0;
+    left: 0;
+    z-index: 2;
+}
+
+.progress-markers span {
+    width: 4px;
+    height: 100%;
+    /* remove vertical marker lines to avoid visual clutter */
+    background-color: transparent;
+    box-shadow: none;
+}
+
+.timeline-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    color: var(--color-text-fade);
+    white-space: nowrap;
+}
+
+/* Simple Visuals for 72% and 97% */
+.stat-visual-line {
+    width: 100%;
+    height: 2px;
+    background-color: var(--color-accent);
+    opacity: 0.35; /* Fainter line */
+    margin-top: 10px;
+}
+
+.partners-list {
+    margin-top: 80px;
+    font-size: 12px;
+    color: var(--color-text-fade);
+}
+.partners-list p {
+    margin: 0;
+}
+
+/* Logs table styling */
+.log-table-section {
+    margin-top: 40px;
+    overflow-x: auto; /* allow horizontal scrolling on small screens */
+    -webkit-overflow-scrolling: touch;
+}
+
+.log-table {
+    width: 100%;
+    min-width: 560px; /* more flexible on smaller screens */
+    border-collapse: collapse;
+    background: rgba(255,255,255,0.02);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.log-table caption {
+    text-align: left;
+    padding: 10px 0 14px 0;
+    font-size: 1.4rem;
+    color: var(--color-text-fade);
+}
+
+.log-table th,
+.log-table td {
+    padding: 1.2rem 1.6rem;
+    text-align: left;
+    font-size: 1.4rem;
+    /* remove row dividers to keep the table clean */
+    border-bottom: none;
+}
+
+.log-table thead th {
+    background: transparent;
+    color: var(--color-text-light);
+    font-weight: 600;
+}
+
+.log-table tbody tr:nth-child(even) {
+    background: transparent;
+}
+
+.log-table tbody tr:hover {
+    background: rgba(255,255,255,0.02);
+}
+
+/* Column sizing hints */
+.log-table th:first-child,
+.log-table td:first-child { width: 120px; }
+.log-table th:nth-child(2),
+.log-table td:nth-child(2) { width: 100px; }
+.log-table th:nth-child(5),
+.log-table td:nth-child(5) { width: 120px; text-align: right; }
+
+/* Status chips */
+.status-success {
+    color: var(--color-success);
+    background: rgba(18,212,155,0.06);
+    padding: 6px 10px;
+    border-radius: 999px;
+    display: inline-block;
+    font-weight: 600;
+}
+.status-error {
+    color: var(--color-error);
+    background: rgba(255,107,107,0.06);
+    padding: 6px 10px;
+    border-radius: 999px;
+    display: inline-block;
+    font-weight: 600;
+}
+.status-warning {
+    color: var(--color-warn);
+    background: rgba(255,209,102,0.06);
+    padding: 6px 10px;
+    border-radius: 999px;
+    display: inline-block;
+    font-weight: 600;
+}
+
+@media (max-width: 760px) {
+    .fin-partnership-section {
+        padding: 3rem 3.5rem;
+    }
+    .main-title { font-size: 3.2rem; }
+    .text-and-button { flex-direction: column; gap: 1.5rem; }
+    .stats-container { flex-direction: column; gap: 1.8rem; }
+    .log-table { min-width: 420px; }
+}
